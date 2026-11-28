@@ -1,6 +1,0 @@
-git clone https://github.com/napa3uTu3M/promt.git
-cd promt
-# скопируй physics-lab.html в эту папку
-git add physics-lab.html
-git commit -m "Add Physics Lab (Matter.js)"
-git push
