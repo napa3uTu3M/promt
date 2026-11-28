@@ -3,66 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Физическая лаборатория</title>
+  <title>Physics Lab — Физическая лаборатория</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111827;
-      --border: #1f2937;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent2: #22c55e;
-      --danger: #ef4444;
-      --warn: #f59e0b;
+      --bg: #0c0508;
+      --bg2: #14080c;
+      --panel: #1a0c12;
+      --panel2: #221018;
+      --border: #3d1a28;
+      --border2: #5c2438;
+      --text: #f5e6ea;
+      --muted: #a88a96;
+      --accent: #9f1239;
+      --accent2: #be123c;
+      --accent3: #e11d48;
+      --glow: rgba(190, 18, 60, 0.35);
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --gold: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       height: 100vh;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       overflow: hidden;
     }
-
-    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 16px;
-      background: var(--panel);
+      padding: 10px 18px;
+      background: linear-gradient(180deg, #1f0c14 0%, #14080c 100%);
       border-bottom: 1px solid var(--border);
       gap: 12px;
       flex-wrap: wrap;
     }
     .logo {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-    .logo span { color: var(--accent2); }
-    .mode-badge {
-      font-size: 11px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
       letter-spacing: 0.04em;
     }
-    .mode-badge.edit { background: #1e3a5f; color: #93c5fd; }
-    .mode-badge.sim  { background: #14532d; color: #86efac; }
-
-    /* Toolbar */
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent3), #7f1d1d);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 0 16px var(--glow);
+    }
+    .logo span { color: var(--accent3); }
+    .mode-pill {
+      display: flex;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .mode-pill button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-pill button.active {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: white;
+      box-shadow: 0 0 12px var(--glow);
+    }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     #toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 12px;
-      background: #0f172a;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
       align-items: center;
     }
@@ -70,65 +100,84 @@
       display: flex;
       gap: 4px;
       align-items: center;
-      padding-right: 10px;
+      padding-right: 12px;
       border-right: 1px solid var(--border);
     }
-    .group:last-child { border-right: none; }
-    button, select, input[type="number"] {
-      background: #1f2937;
+    .group:last-child { border-right: none; padding-right: 0; }
+    button, select, input[type="number"], input[type="range"] {
+      background: var(--panel2);
       color: var(--text);
-      border: 1px solid #374151;
-      border-radius: 6px;
-      padding: 6px 10px;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      padding: 6px 11px;
       font-size: 12px;
       cursor: pointer;
       transition: 0.15s;
     }
-    button:hover, select:hover { background: #374151; }
-    button.active { background: var(--accent); border-color: #60a5fa; }
-    button.primary { background: #166534; border-color: #22c55e; }
-    button.primary:hover { background: #15803d; }
-    button.danger { background: #7f1d1d; border-color: #ef4444; }
-    button.danger:hover { background: #991b1b; }
-    label { font-size: 11px; color: var(--muted); margin-right: 2px; }
-    input[type="number"] { width: 56px; }
-
-    /* Main */
+    button:hover { background: #2e1520; border-color: var(--accent2); }
+    button.active {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-color: var(--accent3);
+      box-shadow: 0 0 10px var(--glow);
+    }
+    button.primary {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border-color: #22c55e;
+      font-weight: 600;
+    }
+    button.danger {
+      background: linear-gradient(135deg, #991b1b, #7f1d1d);
+      border-color: #ef4444;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    label { font-size: 11px; color: var(--muted); margin-right: 3px; }
+    input[type="range"] { width: 90px; accent-color: var(--accent3); }
     #main {
       display: grid;
-      grid-template-columns: 200px 1fr 220px;
+      grid-template-columns: 210px 1fr 240px;
       min-height: 0;
     }
     aside {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 12px;
+      padding: 12px 10px;
       overflow-y: auto;
       font-size: 12px;
     }
     aside h3 {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.1em;
       color: var(--muted);
-      margin: 12px 0 6px;
+      margin: 14px 0 6px 4px;
+      font-weight: 700;
     }
     aside h3:first-child { margin-top: 0; }
     .tool-btn {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       width: 100%;
       text-align: left;
-      margin-bottom: 4px;
-      padding: 8px 10px;
+      margin-bottom: 3px;
+      padding: 9px 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12.5px;
+      transition: 0.15s;
     }
-    .tool-btn.active { background: var(--accent); border-color: #60a5fa; }
-    .tool-icon { font-size: 16px; width: 22px; text-align: center; }
-
+    .tool-btn:hover { background: var(--panel2); border-color: var(--border); }
+    .tool-btn.active {
+      background: linear-gradient(90deg, rgba(190,18,60,0.25), transparent);
+      border-color: var(--accent2);
+      color: #fda4af;
+    }
+    .tool-icon { font-size: 15px; width: 22px; text-align: center; opacity: 0.9; }
     #canvas-wrap {
       position: relative;
-      background: #020617;
+      background: radial-gradient(ellipse at 50% 30%, #1a0a10 0%, #0c0508 70%);
       overflow: hidden;
     }
     canvas {
@@ -137,86 +186,154 @@
       height: 100%;
       cursor: crosshair;
     }
-
+    #status {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(26, 12, 18, 0.92);
+      border: 1px solid var(--border2);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #speed-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(26, 12, 18, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--gold);
+      pointer-events: none;
+    }
     #props {
       background: var(--panel);
       border-left: 1px solid var(--border);
-      padding: 12px;
+      padding: 14px;
       overflow-y: auto;
       font-size: 12px;
     }
     #props h3 {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.1em;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
     }
     .prop-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
       gap: 8px;
     }
-    .prop-row label { flex: 1; color: var(--muted); }
-    .prop-row input, .prop-row select { flex: 1; }
-    .empty-props { color: var(--muted); font-size: 12px; margin-top: 20px; text-align: center; }
-
-    /* Footer */
+    .prop-row label { flex: 1; color: var(--muted); font-size: 11px; }
+    .prop-row input, .prop-row select { flex: 1.2; }
+    .empty-props {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 30px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .prop-section {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
     footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 14px;
+      padding: 6px 16px;
       background: var(--panel);
       border-top: 1px solid var(--border);
       font-size: 11px;
       color: var(--muted);
     }
-    #hint { max-width: 60%; }
-
-    /* Overlay status */
-    #status {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15,23,42,0.9);
-      border: 1px solid var(--border);
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      pointer-events: none;
+    #hint { max-width: 55%; }
+    kbd {
+      background: var(--panel2);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-family: inherit;
+    }
+    #help {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      place-items: center;
+      backdrop-filter: blur(4px);
+    }
+    #help.open { display: grid; }
+    .help-card {
+      background: var(--panel);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 24px 28px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .help-card h2 { margin-bottom: 14px; font-size: 18px; color: var(--accent3); }
+    .help-card table { width: 100%; font-size: 13px; }
+    .help-card td { padding: 5px 0; color: var(--muted); }
+    .help-card td:first-child { color: var(--text); font-weight: 500; width: 45%; }
+    .help-close {
+      margin-top: 18px;
+      width: 100%;
+      padding: 9px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">PHYSICS <span>LAB</span></div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <span id="modeBadge" class="mode-badge edit">Конструктор</span>
-      <button id="btnMode" class="primary">▶ Запустить симуляцию</button>
-      <button id="btnPause" disabled>⏸ Пауза</button>
-      <button id="btnReset">↺ Сброс</button>
+    <div class="logo">
+      <div class="logo-icon">⚙</div>
+      PHYSICS <span>LAB</span>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button id="btnSave">💾 Сохранить</button>
-      <button id="btnLoad">📂 Загрузить</button>
-      <button id="btnClear" class="danger">🗑 Очистить</button>
+    <div class="mode-pill">
+      <button id="btnEdit" class="active">✎ Конструктор</button>
+      <button id="btnSim">▶ Симуляция</button>
+    </div>
+    <div class="header-actions">
+      <button id="btnPause" disabled>⏸ Пауза</button>
+      <button id="btnReset" title="Вернуть в состояние перед запуском">↺ Сброс</button>
+      <button id="btnUndo" title="Отменить (Ctrl+Z)">↩</button>
+      <button id="btnRedo" title="Повторить (Ctrl+Y)">↪</button>
+      <button id="btnSave">💾</button>
+      <button id="btnLoad">📂</button>
+      <button id="btnClear" class="danger">🗑</button>
+      <button id="btnHelp">?</button>
     </div>
   </header>
 
   <div id="toolbar">
     <div class="group">
-      <button id="t-select" class="active">✋ Выбрать</button>
-      <button id="t-delete">🗑 Удалить</button>
+      <button id="t-select" class="active" title="Выбрать (V)">✋</button>
     </div>
     <div class="group">
       <label>Масса</label>
       <select id="mass">
-        <option value="0.5">Лёгкий</option>
+        <option value="0.4">Лёгкий</option>
         <option value="1" selected>Средний</option>
         <option value="3">Тяжёлый</option>
         <option value="8">Очень тяжёлый</option>
@@ -224,20 +341,29 @@
       <label>Упругость</label>
       <select id="restitution">
         <option value="0">Нет</option>
-        <option value="0.3" selected>Слабая</option>
-        <option value="0.6">Средняя</option>
-        <option value="0.9">Сильная</option>
+        <option value="0.25" selected>Слабая</option>
+        <option value="0.55">Средняя</option>
+        <option value="0.85">Сильная</option>
       </select>
       <label>Цвет</label>
       <select id="color">
-        <option value="#22c55e">Зелёный</option>
-        <option value="#3b82f6">Синий</option>
-        <option value="#ef4444">Красный</option>
-        <option value="#eab308">Жёлтый</option>
+        <option value="#e11d48">Алый</option>
+        <option value="#be123c">Бордовый</option>
+        <option value="#9f1239">Тёмно-красный</option>
+        <option value="#f43f5e">Розовый</option>
+        <option value="#fb7185">Светлый</option>
         <option value="#a855f7">Фиолетовый</option>
-        <option value="#f97316">Оранжевый</option>
-        <option value="#94a3b8">Серый</option>
+        <option value="#64748b">Серый</option>
+        <option value="#eab308">Золотой</option>
       </select>
+    </div>
+    <div class="group">
+      <label>Скорость</label>
+      <input type="range" id="timeScale" min="0.1" max="2" step="0.1" value="1" />
+      <span id="timeScaleVal" style="font-size:11px;color:var(--gold);min-width:28px;">1.0×</span>
+    </div>
+    <div class="group">
+      <label><input type="checkbox" id="snapGrid" checked style="accent-color:var(--accent3);" /> Сетка</label>
     </div>
   </div>
 
@@ -245,52 +371,90 @@
     <aside>
       <h3>Тела</h3>
       <button class="tool-btn" data-tool="block"><span class="tool-icon">▭</span> Блок</button>
-      <button class="tool-btn" data-tool="ball"><span class="tool-icon">⭕</span> Шар</button>
+      <button class="tool-btn" data-tool="ball"><span class="tool-icon">●</span> Шар</button>
       <button class="tool-btn" data-tool="platform"><span class="tool-icon">━</span> Платформа</button>
-      <button class="tool-btn" data-tool="weight"><span class="tool-icon">⬛</span> Груз</button>
-      <button class="tool-btn" data-tool="wheel"><span class="tool-icon">⚙️</span> Колесо</button>
+      <button class="tool-btn" data-tool="weight"><span class="tool-icon">◼</span> Груз</button>
+      <button class="tool-btn" data-tool="wheel"><span class="tool-icon">◎</span> Колесо</button>
+      <button class="tool-btn" data-tool="poly"><span class="tool-icon">⬠</span> Полигон</button>
 
       <h3>Соединения</h3>
-      <button class="tool-btn" data-tool="hinge"><span class="tool-icon">📌</span> Шарнир</button>
-      <button class="tool-btn" data-tool="spring"><span class="tool-icon">🔗</span> Пружина</button>
-      <button class="tool-btn" data-tool="rope"><span class="tool-icon">〰️</span> Верёвка</button>
+      <button class="tool-btn" data-tool="hinge"><span class="tool-icon">⌖</span> Шарнир</button>
+      <button class="tool-btn" data-tool="spring"><span class="tool-icon">⌇</span> Пружина</button>
+      <button class="tool-btn" data-tool="rope"><span class="tool-icon">〰</span> Верёвка</button>
+      <button class="tool-btn" data-tool="chain"><span class="tool-icon">⛓</span> Цепь</button>
 
       <h3>Действия</h3>
-      <button class="tool-btn" data-tool="motor"><span class="tool-icon">⚡</span> Мотор на колесо</button>
+      <button class="tool-btn" data-tool="motor"><span class="tool-icon">⚡</span> Мотор</button>
+      <button class="tool-btn" data-tool="impulse"><span class="tool-icon">💥</span> Импульс</button>
+      <button class="tool-btn" data-tool="delete"><span class="tool-icon">✕</span> Удалить</button>
     </aside>
 
     <div id="canvas-wrap">
       <canvas id="world"></canvas>
-      <div id="status">Режим конструктора — объекты статичны</div>
+      <div id="status">Режим конструктора — собирай механизм</div>
+      <div id="speed-badge">1.0×</div>
     </div>
 
     <div id="props">
       <h3>Свойства</h3>
-      <div id="propsContent" class="empty-props">Выберите объект</div>
+      <div id="propsContent" class="empty-props">
+        Выберите объект<br>чтобы изменить<br>его параметры
+      </div>
     </div>
   </div>
 
   <footer>
-    <div id="hint">ЛКМ — добавить / выбрать • Перетащить — переместить • Delete — удалить</div>
+    <div id="hint">ЛКМ — действие инструмента · <kbd>V</kbd> выбрать · <kbd>Del</kbd> удалить · <kbd>?</kbd> справка</div>
     <div id="stats">тел: 0 · связей: 0</div>
   </footer>
+
+  <div id="help">
+    <div class="help-card">
+      <h2>Горячие клавиши</h2>
+      <table>
+        <tr><td><kbd>V</kbd></td><td>Выбрать / тащить</td></tr>
+        <tr><td><kbd>1–5</kbd></td><td>Быстрый выбор тела</td></tr>
+        <tr><td><kbd>H</kbd> / <kbd>S</kbd> / <kbd>R</kbd></td><td>Шарнир / Пружина / Верёвка</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Запуск / возврат в конструктор</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Пауза симуляции</td></tr>
+        <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Отмена / Повтор</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>Удалить выбранное</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Сбросить инструмент</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Эта справка</td></tr>
+      </table>
+      <button class="help-close" id="helpClose">Понятно</button>
+    </div>
+  </div>
 
   <script>
     const { Engine, Render, Runner, Bodies, Body, Composite, Constraint, Mouse, MouseConstraint, Events, Query, Vector } = Matter;
 
-    // ---------- State ----------
-    let mode = 'edit';          // 'edit' | 'sim'
+    const THEME = {
+      ground: '#1a0c12',
+      groundStroke: '#3d1a28',
+      constraintSpring: '#fb7185',
+      constraintRope: '#fda4af',
+      constraintHinge: '#f59e0b',
+      constraintChain: '#e11d48',
+      select: '#fbbf24',
+      grid: 'rgba(190, 18, 60, 0.08)'
+    };
+
+    let mode = 'edit';
     let tool = 'select';
     let isPaused = false;
-    let selected = null;       // body or constraint
-    let hingeStart = null;
-    let springStart = null;
-    let ropeStart = null;
-
-    // Store original static flags to restore on reset
+    let selected = null;
+    let hingeStart = null, springStart = null, ropeStart = null, chainStart = null;
+    let polyPoints = [];
     let snapshot = null;
+    let timeScale = 1;
+    let snapEnabled = true;
+    const GRID = 20;
 
-    // ---------- Engine ----------
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 40;
+
     const engine = Engine.create({ gravity: { x: 0, y: 1 } });
     const world = engine.world;
 
@@ -305,28 +469,24 @@
         height: wrap.clientHeight,
         wireframes: false,
         background: 'transparent',
-        pixelRatio: window.devicePixelRatio || 1
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
       }
     });
     Render.run(render);
-
     const runner = Runner.create();
-    // In edit mode we still run the engine so MouseConstraint works,
-    // but all user bodies are static so nothing falls.
 
-    // Ground
     function createGround() {
-      const g = Bodies.rectangle(400, 580, 2000, 40, {
+      const g = Bodies.rectangle(400, 900, 4000, 80, {
         isStatic: true,
         label: 'ground',
-        render: { fillStyle: '#1e293b', strokeStyle: '#334155', lineWidth: 2 }
+        friction: 0.9,
+        render: { fillStyle: THEME.ground, strokeStyle: THEME.groundStroke, lineWidth: 3 }
       });
       Composite.add(world, g);
       return g;
     }
     let ground = createGround();
 
-    // Mouse
     const mouse = Mouse.create(canvas);
     const mouseConstraint = MouseConstraint.create(engine, {
       mouse,
@@ -334,23 +494,17 @@
     });
     Composite.add(world, mouseConstraint);
 
-    // Only allow dragging in edit mode or when body is dynamic
     Events.on(engine, 'beforeUpdate', () => {
-      if (mode === 'edit') {
-        // keep mouse constraint active for moving static bodies
-        mouseConstraint.constraint.stiffness = 0.9;
-      } else {
-        mouseConstraint.constraint.stiffness = isPaused ? 0 : 0.2;
-      }
+      mouseConstraint.constraint.stiffness = (mode === 'edit') ? 0.85 : (isPaused ? 0 : 0.2);
     });
 
-    // ---------- Helpers ----------
     function getMass() { return parseFloat(document.getElementById('mass').value); }
     function getRestitution() { return parseFloat(document.getElementById('restitution').value); }
     function getColor() { return document.getElementById('color').value; }
+    function snap(v) { return snapEnabled ? Math.round(v / GRID) * GRID : v; }
 
     function userBodies() {
-      return Composite.allBodies(world).filter(b => b.label !== 'ground' && b.label !== 'mouse');
+      return Composite.allBodies(world).filter(b => b.label !== 'ground');
     }
     function userConstraints() {
       return Composite.allConstraints(world).filter(c => c.label !== 'Mouse Constraint');
@@ -360,188 +514,200 @@
       document.getElementById('stats').textContent =
         `тел: ${userBodies().length} · связей: ${userConstraints().length}`;
     }
-
-    function setStatus(text) {
-      document.getElementById('status').textContent = text;
-    }
+    function setStatus(t) { document.getElementById('status').textContent = t; }
 
     function setModeUI() {
-      const badge = document.getElementById('modeBadge');
-      const btn = document.getElementById('btnMode');
-      const pauseBtn = document.getElementById('btnPause');
-      if (mode === 'edit') {
-        badge.textContent = 'Конструктор';
-        badge.className = 'mode-badge edit';
-        btn.textContent = '▶ Запустить симуляцию';
-        pauseBtn.disabled = true;
-        setStatus('Режим конструктора — объекты статичны, можно собирать');
-      } else {
-        badge.textContent = 'Симуляция';
-        badge.className = 'mode-badge sim';
-        btn.textContent = '✎ Вернуться в конструктор';
-        pauseBtn.disabled = false;
-        setStatus(isPaused ? 'Симуляция на паузе' : 'Симуляция запущена');
-      }
+      document.getElementById('btnEdit').classList.toggle('active', mode === 'edit');
+      document.getElementById('btnSim').classList.toggle('active', mode === 'sim');
+      document.getElementById('btnPause').disabled = mode !== 'sim';
+      setStatus(mode === 'edit' ? 'Режим конструктора — объекты статичны' :
+        (isPaused ? 'Симуляция на паузе' : 'Симуляция запущена'));
     }
 
-    // ---------- Create bodies (always static in edit) ----------
-    function makeOpts(extra = {}) {
+    function pushHistory() {
+      const data = serialize();
+      if (undoStack.length && undoStack[undoStack.length - 1] === data) return;
+      undoStack.push(data);
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+    }
+    function undo() {
+      if (undoStack.length < 2) return;
+      redoStack.push(undoStack.pop());
+      loadFromJSON(undoStack[undoStack.length - 1], false);
+    }
+    function redo() {
+      if (!redoStack.length) return;
+      const data = redoStack.pop();
+      undoStack.push(data);
+      loadFromJSON(data, false);
+    }
+
+    function makeOpts(kind, extra = {}) {
       return {
-        isStatic: true,               // always static when created
+        isStatic: true,
         density: getMass() * 0.001,
-        friction: 0.4,
+        friction: kind === 'wheel' ? 0.95 : 0.45,
         restitution: getRestitution(),
-        frictionAir: 0.01,
-        render: {
-          fillStyle: getColor(),
-          strokeStyle: '#0f172a',
-          lineWidth: 2
-        },
+        frictionAir: 0.012,
+        render: { fillStyle: getColor(), strokeStyle: '#2a0a12', lineWidth: 2 },
         label: 'user',
         plugin: {
           massPreset: getMass(),
           restitutionPreset: getRestitution(),
           color: getColor(),
-          kind: extra.kind || 'block'
+          kind,
+          isWheel: kind === 'wheel',
+          hasMotor: false,
+          motorSpeed: 0
         },
         ...extra
       };
     }
 
     function addBlock(x, y) {
-      const b = Bodies.rectangle(x, y, 70, 40, makeOpts({ kind: 'block' }));
-      Composite.add(world, b);
-      updateStats();
-      return b;
+      pushHistory();
+      const b = Bodies.rectangle(snap(x), snap(y), 70, 40, makeOpts('block'));
+      Composite.add(world, b); updateStats(); return b;
     }
     function addBall(x, y) {
-      const b = Bodies.circle(x, y, 28, makeOpts({ kind: 'ball' }));
-      Composite.add(world, b);
-      updateStats();
-      return b;
+      pushHistory();
+      const b = Bodies.circle(snap(x), snap(y), 26, makeOpts('ball'));
+      Composite.add(world, b); updateStats(); return b;
     }
     function addPlatform(x, y) {
-      const b = Bodies.rectangle(x, y, 160, 18, makeOpts({
-        kind: 'platform',
-        render: { fillStyle: '#64748b', strokeStyle: '#0f172a', lineWidth: 2 }
+      pushHistory();
+      const b = Bodies.rectangle(snap(x), snap(y), 180, 16, makeOpts('platform', {
+        render: { fillStyle: '#4a1525', strokeStyle: '#2a0a12', lineWidth: 2 }
       }));
-      b.plugin.color = '#64748b';
-      Composite.add(world, b);
-      updateStats();
-      return b;
+      b.plugin.color = '#4a1525';
+      Composite.add(world, b); updateStats(); return b;
     }
     function addWeight(x, y) {
-      const b = Bodies.rectangle(x, y, 50, 50, makeOpts({
-        kind: 'weight',
-        density: 0.01,
-        render: { fillStyle: '#78716c', strokeStyle: '#0f172a', lineWidth: 2 }
+      pushHistory();
+      const b = Bodies.rectangle(snap(x), snap(y), 48, 48, makeOpts('weight', {
+        density: 0.012,
+        render: { fillStyle: '#6b1d2e', strokeStyle: '#2a0a12', lineWidth: 2 }
       }));
-      b.plugin.color = '#78716c';
+      b.plugin.color = '#6b1d2e';
       b.plugin.massPreset = 8;
-      Composite.add(world, b);
-      updateStats();
-      return b;
+      Composite.add(world, b); updateStats(); return b;
     }
     function addWheel(x, y) {
-      const b = Bodies.circle(x, y, 32, makeOpts({
-        kind: 'wheel',
-        friction: 0.9,
-        render: { fillStyle: getColor(), strokeStyle: '#0f172a', lineWidth: 2 }
-      }));
-      b.plugin.isWheel = true;
-      Composite.add(world, b);
-      updateStats();
-      return b;
+      pushHistory();
+      const b = Bodies.circle(snap(x), snap(y), 30, makeOpts('wheel'));
+      Composite.add(world, b); updateStats(); return b;
     }
 
-    // ---------- Constraints ----------
+    function finishPolygon() {
+      if (polyPoints.length < 3) { polyPoints = []; return; }
+      pushHistory();
+      let cx = 0, cy = 0;
+      polyPoints.forEach(p => { cx += p.x; cy += p.y; });
+      cx /= polyPoints.length; cy /= polyPoints.length;
+      const verts = polyPoints.map(p => ({ x: p.x - cx, y: p.y - cy }));
+      try {
+        const b = Bodies.fromVertices(cx, cy, [verts], makeOpts('poly'));
+        if (b) Composite.add(world, b);
+      } catch (e) {}
+      polyPoints = [];
+      updateStats();
+    }
+
     function addHinge(bodyA, bodyB, point) {
-      // If only one body — pin to world
+      pushHistory();
       const c = Constraint.create({
-        bodyA: bodyA,
+        bodyA,
         bodyB: bodyB || null,
-        pointA: bodyB ? { x: 0, y: 0 } : Vector.sub(point, bodyA.position),
+        pointA: Vector.sub(point, bodyA.position),
         pointB: bodyB ? Vector.sub(point, bodyB.position) : point,
         length: 0,
-        stiffness: 0.9,
-        damping: 0.05,
-        render: { strokeStyle: '#f59e0b', lineWidth: 2, type: 'pin' },
+        stiffness: 0.95,
+        damping: 0.08,
+        render: { strokeStyle: THEME.constraintHinge, lineWidth: 2.5, type: 'pin' },
         label: 'hinge'
       });
-      // Better anchors
-      if (bodyB) {
-        c.pointA = bodyA ? Vector.sub(point, bodyA.position) : { x: 0, y: 0 };
-        c.pointB = Vector.sub(point, bodyB.position);
-      } else {
-        c.pointA = Vector.sub(point, bodyA.position);
-        c.pointB = point;
-        c.bodyB = null;
-      }
-      Composite.add(world, c);
-      updateStats();
-      return c;
+      Composite.add(world, c); updateStats(); return c;
     }
 
     function addSpring(bodyA, bodyB) {
+      pushHistory();
       const dist = Vector.magnitude(Vector.sub(bodyA.position, bodyB.position));
       const c = Constraint.create({
-        bodyA, bodyB,
-        length: dist,
-        stiffness: 0.05,
-        damping: 0.05,
-        render: { strokeStyle: '#94a3b8', lineWidth: 2, type: 'spring' },
+        bodyA, bodyB, length: dist, stiffness: 0.04, damping: 0.04,
+        render: { strokeStyle: THEME.constraintSpring, lineWidth: 2, type: 'spring' },
         label: 'spring'
       });
-      Composite.add(world, c);
-      updateStats();
-      return c;
+      Composite.add(world, c); updateStats(); return c;
     }
 
     function addRope(bodyA, bodyB) {
+      pushHistory();
       const dist = Vector.magnitude(Vector.sub(bodyA.position, bodyB.position));
       const c = Constraint.create({
-        bodyA, bodyB,
-        length: dist,
-        stiffness: 1,
-        damping: 0.01,
-        render: { strokeStyle: '#a3e635', lineWidth: 2, type: 'line' },
+        bodyA, bodyB, length: dist, stiffness: 1, damping: 0.01,
+        render: { strokeStyle: THEME.constraintRope, lineWidth: 2, type: 'line' },
         label: 'rope'
       });
-      Composite.add(world, c);
-      updateStats();
-      return c;
+      Composite.add(world, c); updateStats(); return c;
     }
 
-    // Motor = high torque angular velocity on a wheel while in sim
-    function applyMotor(body) {
-      if (!body || !body.plugin?.isWheel) {
-        alert('Мотор можно поставить только на колесо. Выберите колесо.');
-        return;
+    function addChain(x1, y1, x2, y2, links = 10) {
+      pushHistory();
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const step = len / links;
+      const bodies = [];
+      for (let i = 0; i < links; i++) {
+        const t = (i + 0.5) / links;
+        const b = Bodies.circle(x1 + dx * t, y1 + dy * t, 7, {
+          isStatic: false, density: 0.0015, friction: 0.3, restitution: 0.1,
+          collisionFilter: { group: -1 },
+          render: { fillStyle: '#e11d48', strokeStyle: '#2a0a12', lineWidth: 1 },
+          label: 'user',
+          plugin: { kind: 'chain', color: '#e11d48', massPreset: 0.5, restitutionPreset: 0.1 }
+        });
+        Composite.add(world, b);
+        bodies.push(b);
       }
-      body.plugin.hasMotor = true;
-      body.plugin.motorSpeed = body.plugin.motorSpeed ? -body.plugin.motorSpeed : 0.15;
-      showProps(body);
+      for (let i = 0; i < bodies.length - 1; i++) {
+        Composite.add(world, Constraint.create({
+          bodyA: bodies[i], bodyB: bodies[i + 1],
+          length: step * 0.9, stiffness: 0.9,
+          render: { strokeStyle: THEME.constraintChain, lineWidth: 1.5, type: 'line' },
+          label: 'chain-link'
+        }));
+      }
+      updateStats();
+      return bodies;
     }
 
-    // ---------- Mode switching ----------
-    function enterSim() {
-      // Snapshot current state for reset
-      snapshot = JSON.parse(serialize());
+    function applyMotor(body) {
+      if (!body?.plugin?.isWheel) { setStatus('Мотор только для колёс'); return; }
+      pushHistory();
+      body.plugin.hasMotor = true;
+      body.plugin.motorSpeed = body.plugin.motorSpeed ? -body.plugin.motorSpeed : 0.18;
+      showProps(body);
+      setStatus(body.plugin.motorSpeed > 0 ? 'Мотор →' : 'Мотор ←');
+    }
 
-      // Make all user bodies dynamic (except platforms that user wants static — for now all dynamic)
+    function applyImpulse(body, mx, my) {
+      if (!body || body.isStatic) return;
+      pushHistory();
+      const force = Vector.mult(Vector.normalise(Vector.sub({ x: mx, y: my }, body.position)), 0.08 * body.mass);
+      Body.applyForce(body, body.position, force);
+    }
+
+    function enterSim() {
+      snapshot = serialize();
+      pushHistory();
       userBodies().forEach(b => {
-        // Platforms stay static by default for floors
-        if (b.plugin?.kind === 'platform') {
-          Body.setStatic(b, true);
-        } else {
+        if (b.plugin?.kind === 'platform') Body.setStatic(b, true);
+        else {
           Body.setStatic(b, false);
-          // Apply mass from preset
-          const density = (b.plugin?.massPreset || 1) * 0.001;
-          b.density = density;
-          Body.setMass(b, density * (b.area || 1000));
+          Body.setDensity(b, (b.plugin?.massPreset || 1) * 0.001);
         }
       });
-
       mode = 'sim';
       isPaused = false;
       Runner.run(runner, engine);
@@ -551,15 +717,10 @@
     }
 
     function enterEdit() {
-      // Restore from snapshot if available, else just freeze everything
-      if (snapshot) {
-        loadFromJSON(snapshot, false);
-      } else {
-        userBodies().forEach(b => Body.setStatic(b, true));
-      }
+      if (snapshot) loadFromJSON(snapshot, false);
+      else userBodies().forEach(b => Body.setStatic(b, true));
       mode = 'edit';
       isPaused = false;
-      // Keep runner for mouse, but bodies are static
       Runner.run(runner, engine);
       setModeUI();
     }
@@ -569,157 +730,118 @@
       isPaused = !isPaused;
       if (isPaused) {
         Runner.stop(runner);
-        document.getElementById('btnPause').textContent = '▶ Продолжить';
-        setStatus('Симуляция на паузе');
+        document.getElementById('btnPause').textContent = '▶';
+        setStatus('Пауза');
       } else {
         Runner.run(runner, engine);
-        document.getElementById('btnPause').textContent = '⏸ Пауза';
-        setStatus('Симуляция запущена');
+        document.getElementById('btnPause').textContent = '⏸';
+        setStatus('Симуляция');
       }
     }
 
     function resetSim() {
-      if (snapshot) {
-        loadFromJSON(snapshot, false);
-        if (mode === 'sim') {
-          // Re-apply dynamic
-          userBodies().forEach(b => {
-            if (b.plugin?.kind !== 'platform') Body.setStatic(b, false);
-          });
-        }
+      if (!snapshot) return;
+      loadFromJSON(snapshot, false);
+      if (mode === 'sim') {
+        userBodies().forEach(b => {
+          if (b.plugin?.kind !== 'platform') Body.setStatic(b, false);
+        });
       }
     }
 
-    // ---------- Serialization ----------
     function serialize() {
       const bodies = userBodies().map(b => ({
         kind: b.plugin?.kind || 'block',
-        x: b.position.x,
-        y: b.position.y,
-        angle: b.angle,
-        w: b.bounds.max.x - b.bounds.min.x,
-        h: b.bounds.max.y - b.bounds.min.y,
-        r: b.circleRadius || null,
+        x: +b.position.x.toFixed(1),
+        y: +b.position.y.toFixed(1),
+        angle: +b.angle.toFixed(4),
+        w: +(b.bounds.max.x - b.bounds.min.x).toFixed(1),
+        h: +(b.bounds.max.y - b.bounds.min.y).toFixed(1),
+        r: b.circleRadius ? +b.circleRadius.toFixed(1) : null,
         mass: b.plugin?.massPreset || 1,
-        restitution: b.plugin?.restitutionPreset ?? 0.3,
-        color: b.plugin?.color || '#22c55e',
+        restitution: b.plugin?.restitutionPreset ?? 0.25,
+        color: b.plugin?.color || '#e11d48',
         isWheel: !!b.plugin?.isWheel,
         hasMotor: !!b.plugin?.hasMotor,
         motorSpeed: b.plugin?.motorSpeed || 0,
         id: b.id
       }));
-
-      // Map old id -> index
       const idMap = {};
-      bodies.forEach((b, i) => { idMap[b.id] = i; });
-
-      const constraints = userConstraints().map(c => {
-        const aIdx = c.bodyA ? idMap[c.bodyA.id] : null;
-        const bIdx = c.bodyB ? idMap[c.bodyB.id] : null;
-        return {
-          type: c.label || 'spring',
-          a: aIdx,
-          b: bIdx,
-          length: c.length,
-          stiffness: c.stiffness,
-          pointA: c.pointA,
-          pointB: c.pointB
-        };
-      }).filter(c => c.a !== null || c.b !== null);
-
-      return JSON.stringify({ bodies, constraints, version: 1 });
+      bodies.forEach((b, i) => idMap[b.id] = i);
+      const constraints = userConstraints().map(c => ({
+        type: c.label || 'spring',
+        a: c.bodyA ? idMap[c.bodyA.id] : null,
+        b: c.bodyB ? idMap[c.bodyB.id] : null,
+        length: c.length,
+        stiffness: c.stiffness,
+        pointA: c.pointA,
+        pointB: c.pointB
+      })).filter(c => c.a != null || c.b != null);
+      return JSON.stringify({ bodies, constraints, version: 2 });
     }
 
     function loadFromJSON(jsonStr, switchToEdit = true) {
-      // Clear
-      const all = Composite.allBodies(world).filter(b => b.label !== 'ground');
-      all.forEach(b => Composite.remove(world, b));
+      Composite.allBodies(world).filter(b => b.label !== 'ground').forEach(b => Composite.remove(world, b));
       userConstraints().forEach(c => Composite.remove(world, c));
-
       const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
       const created = [];
-
-      data.bodies.forEach(bd => {
-        let body;
+      (data.bodies || []).forEach(bd => {
         const opts = {
           isStatic: true,
           angle: bd.angle || 0,
           density: (bd.mass || 1) * 0.001,
-          friction: bd.isWheel ? 0.9 : 0.4,
-          restitution: bd.restitution ?? 0.3,
-          render: {
-            fillStyle: bd.color || '#22c55e',
-            strokeStyle: '#0f172a',
-            lineWidth: 2
-          },
+          friction: bd.isWheel ? 0.95 : 0.45,
+          restitution: bd.restitution ?? 0.25,
+          render: { fillStyle: bd.color || '#e11d48', strokeStyle: '#2a0a12', lineWidth: 2 },
           label: 'user',
           plugin: {
-            kind: bd.kind,
-            massPreset: bd.mass || 1,
-            restitutionPreset: bd.restitution ?? 0.3,
-            color: bd.color || '#22c55e',
-            isWheel: !!bd.isWheel,
-            hasMotor: !!bd.hasMotor,
-            motorSpeed: bd.motorSpeed || 0
+            kind: bd.kind, massPreset: bd.mass || 1, restitutionPreset: bd.restitution ?? 0.25,
+            color: bd.color || '#e11d48', isWheel: !!bd.isWheel, hasMotor: !!bd.hasMotor, motorSpeed: bd.motorSpeed || 0
           }
         };
-
-        if (bd.kind === 'ball' || bd.kind === 'wheel') {
-          body = Bodies.circle(bd.x, bd.y, bd.r || 28, opts);
+        let body;
+        if (bd.kind === 'ball' || bd.kind === 'wheel' || bd.kind === 'chain') {
+          body = Bodies.circle(bd.x, bd.y, bd.r || 26, opts);
         } else {
-          const w = bd.w || 70;
-          const h = bd.h || 40;
-          body = Bodies.rectangle(bd.x, bd.y, w, h, opts);
+          body = Bodies.rectangle(bd.x, bd.y, bd.w || 70, bd.h || 40, opts);
         }
         Composite.add(world, body);
         created.push(body);
       });
-
-      data.constraints.forEach(cd => {
+      (data.constraints || []).forEach(cd => {
         const bodyA = cd.a != null ? created[cd.a] : null;
         const bodyB = cd.b != null ? created[cd.b] : null;
         if (!bodyA && !bodyB) return;
-
-        const c = Constraint.create({
-          bodyA: bodyA || undefined,
-          bodyB: bodyB || undefined,
-          pointA: cd.pointA || { x: 0, y: 0 },
-          pointB: cd.pointB || { x: 0, y: 0 },
-          length: cd.length ?? 0,
-          stiffness: cd.stiffness ?? 0.05,
-          damping: 0.05,
+        Composite.add(world, Constraint.create({
+          bodyA: bodyA || undefined, bodyB: bodyB || undefined,
+          pointA: cd.pointA || { x: 0, y: 0 }, pointB: cd.pointB || { x: 0, y: 0 },
+          length: cd.length ?? 0, stiffness: cd.stiffness ?? 0.05, damping: 0.05,
           render: {
-            strokeStyle: cd.type === 'hinge' ? '#f59e0b' : cd.type === 'rope' ? '#a3e635' : '#94a3b8',
-            lineWidth: 2,
-            type: cd.type === 'spring' ? 'spring' : 'line'
+            strokeStyle: cd.type === 'hinge' ? THEME.constraintHinge :
+              cd.type === 'rope' ? THEME.constraintRope :
+              cd.type === 'chain-link' ? THEME.constraintChain : THEME.constraintSpring,
+            lineWidth: 2, type: cd.type === 'spring' ? 'spring' : 'line'
           },
           label: cd.type || 'spring'
-        });
-        Composite.add(world, c);
+        }));
       });
-
       updateStats();
-      if (switchToEdit) {
-        mode = 'edit';
-        setModeUI();
-      }
-      selected = null;
-      showProps(null);
+      if (switchToEdit) { mode = 'edit'; setModeUI(); }
+      selected = null; showProps(null);
     }
 
-    // ---------- Props panel ----------
     function showProps(body) {
       const el = document.getElementById('propsContent');
       if (!body || body.label === 'ground') {
-        el.innerHTML = '<div class="empty-props">Выберите объект</div>';
+        el.innerHTML = `<div class="empty-props">Выберите объект<br>чтобы изменить<br>его параметры</div>`;
         return;
       }
       const p = body.plugin || {};
       el.innerHTML = `
-        <div class="prop-row"><label>Тип</label><span>${p.kind || '—'}</span></div>
+        <div class="prop-row"><label>Тип</label><span style="color:var(--accent3);font-weight:600">${p.kind || '—'}</span></div>
         <div class="prop-row"><label>Масса</label>
           <select id="propMass">
-            <option value="0.5" ${p.massPreset==0.5?'selected':''}>Лёгкий</option>
+            <option value="0.4" ${p.massPreset==0.4?'selected':''}>Лёгкий</option>
             <option value="1" ${p.massPreset==1?'selected':''}>Средний</option>
             <option value="3" ${p.massPreset==3?'selected':''}>Тяжёлый</option>
             <option value="8" ${p.massPreset==8?'selected':''}>Очень тяжёлый</option>
@@ -728,123 +850,114 @@
         <div class="prop-row"><label>Упругость</label>
           <select id="propRest">
             <option value="0" ${p.restitutionPreset==0?'selected':''}>Нет</option>
-            <option value="0.3" ${p.restitutionPreset==0.3?'selected':''}>Слабая</option>
-            <option value="0.6" ${p.restitutionPreset==0.6?'selected':''}>Средняя</option>
-            <option value="0.9" ${p.restitutionPreset==0.9?'selected':''}>Сильная</option>
+            <option value="0.25" ${p.restitutionPreset==0.25?'selected':''}>Слабая</option>
+            <option value="0.55" ${p.restitutionPreset==0.55?'selected':''}>Средняя</option>
+            <option value="0.85" ${p.restitutionPreset==0.85?'selected':''}>Сильная</option>
           </select>
         </div>
         <div class="prop-row"><label>Цвет</label>
-          <input type="color" id="propColor" value="${p.color || '#22c55e'}" style="width:60px;height:28px;padding:0;border:none;">
+          <input type="color" id="propColor" value="${p.color || '#e11d48'}" style="width:52px;height:26px;padding:0;border:1px solid var(--border2);border-radius:4px;background:transparent;">
         </div>
-        ${p.isWheel ? `<div class="prop-row"><label>Мотор</label><span>${p.hasMotor ? 'ВКЛ (' + (p.motorSpeed>0?'→':'←') + ')' : 'выкл'}</span></div>` : ''}
-        <div style="margin-top:12px;">
-          <button id="propDelete" class="danger" style="width:100%">Удалить объект</button>
-        </div>
-      `;
-      document.getElementById('propMass').onchange = (e) => {
+        ${p.isWheel ? `
+          <div class="prop-section">
+            <div class="prop-row"><label>Мотор</label>
+              <span style="color:${p.hasMotor ? 'var(--gold)' : 'var(--muted)'}">${p.hasMotor ? (p.motorSpeed > 0 ? '→ ВКЛ' : '← ВКЛ') : 'выкл'}</span>
+            </div>
+            <button id="propMotor" style="width:100%;margin-top:6px;">${p.hasMotor ? 'Переключить направление' : 'Включить мотор'}</button>
+          </div>` : ''}
+        <div class="prop-section">
+          <button id="propDelete" class="danger" style="width:100%">Удалить</button>
+        </div>`;
+      document.getElementById('propMass').onchange = e => {
         body.plugin.massPreset = parseFloat(e.target.value);
-        if (mode === 'sim' && !body.isStatic) {
-          const d = body.plugin.massPreset * 0.001;
-          Body.setDensity(body, d);
-        }
+        if (mode === 'sim' && !body.isStatic) Body.setDensity(body, body.plugin.massPreset * 0.001);
       };
-      document.getElementById('propRest').onchange = (e) => {
+      document.getElementById('propRest').onchange = e => {
         body.plugin.restitutionPreset = parseFloat(e.target.value);
         body.restitution = body.plugin.restitutionPreset;
       };
-      document.getElementById('propColor').oninput = (e) => {
+      document.getElementById('propColor').oninput = e => {
         body.plugin.color = e.target.value;
         body.render.fillStyle = e.target.value;
       };
+      const mot = document.getElementById('propMotor');
+      if (mot) mot.onclick = () => applyMotor(body);
       document.getElementById('propDelete').onclick = () => {
+        pushHistory();
         Composite.remove(world, body);
-        selected = null;
-        showProps(null);
-        updateStats();
+        selected = null; showProps(null); updateStats();
       };
     }
 
-    // ---------- Input ----------
     function setTool(t) {
       tool = t;
-      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('#toolbar button').forEach(b => b.classList.remove('active'));
-      const side = document.querySelector(`.tool-btn[data-tool="${t}"]`);
-      if (side) side.classList.add('active');
-      if (t === 'select') document.getElementById('t-select').classList.add('active');
-      hingeStart = springStart = ropeStart = null;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+      document.getElementById('t-select').classList.toggle('active', t === 'select');
+      hingeStart = springStart = ropeStart = chainStart = null;
+      polyPoints = [];
       updateHint();
     }
 
     function updateHint() {
       const map = {
-        select: 'ЛКМ — выбрать и тащить • Delete — удалить',
+        select: 'ЛКМ — выбрать и тащить · Delete — удалить',
         block: 'ЛКМ — поставить блок',
         ball: 'ЛКМ — поставить шар',
-        platform: 'ЛКМ — поставить платформу',
-        weight: 'ЛКМ — поставить груз',
-        wheel: 'ЛКМ — поставить колесо',
-        hinge: 'ЛКМ по телу (или двум телам) — шарнир',
-        spring: 'ЛКМ по первому телу → по второму — пружина',
-        rope: 'ЛКМ по первому телу → по второму — верёвка',
-        motor: 'ЛКМ по колесу — включить/переключить мотор',
-        delete: 'ЛКМ по объекту — удалить'
+        platform: 'ЛКМ — платформа (остаётся статичной)',
+        weight: 'ЛКМ — тяжёлый груз',
+        wheel: 'ЛКМ — колесо (можно дать мотор)',
+        poly: 'ЛКМ — точки · ПКМ / Enter — завершить',
+        hinge: 'ЛКМ по телу → второе тело или пустое место (пин)',
+        spring: 'ЛКМ по двум телам — пружина',
+        rope: 'ЛКМ по двум телам — верёвка',
+        chain: 'ЛКМ точка 1 → точка 2 — цепь',
+        motor: 'ЛКМ по колесу — мотор',
+        impulse: 'ЛКМ по динамическому телу — толчок',
+        delete: 'ЛКМ — удалить объект'
       };
       document.getElementById('hint').textContent = map[tool] || '';
     }
 
-    canvas.addEventListener('mousedown', (e) => {
+    canvas.addEventListener('mousedown', e => {
       if (e.button !== 0) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) * (canvas.width / rect.width) / (window.devicePixelRatio || 1);
-      const y = (e.clientY - rect.top) * (canvas.height / rect.height) / (window.devicePixelRatio || 1);
-      // Matter uses its own mouse, but for placement we use raw
-      const mx = mouse.position.x;
-      const my = mouse.position.y;
-
+      const mx = mouse.position.x, my = mouse.position.y;
       if (tool === 'block') addBlock(mx, my);
       else if (tool === 'ball') addBall(mx, my);
       else if (tool === 'platform') addPlatform(mx, my);
       else if (tool === 'weight') addWeight(mx, my);
       else if (tool === 'wheel') addWheel(mx, my);
+      else if (tool === 'poly') polyPoints.push({ x: snap(mx), y: snap(my) });
       else if (tool === 'hinge') {
         const bodies = Query.point(userBodies(), { x: mx, y: my });
         if (bodies.length) {
-          if (!hingeStart) {
-            hingeStart = bodies[0];
-          } else {
-            addHinge(hingeStart, bodies[0], { x: mx, y: my });
-            hingeStart = null;
-          }
-        } else if (hingeStart) {
-          // pin to world
-          addHinge(hingeStart, null, { x: mx, y: my });
-          hingeStart = null;
-        }
+          if (!hingeStart) hingeStart = bodies[0];
+          else { addHinge(hingeStart, bodies[0], { x: mx, y: my }); hingeStart = null; }
+        } else if (hingeStart) { addHinge(hingeStart, null, { x: mx, y: my }); hingeStart = null; }
       } else if (tool === 'spring') {
         const bodies = Query.point(userBodies(), { x: mx, y: my });
         if (bodies.length) {
           if (!springStart) springStart = bodies[0];
-          else if (springStart !== bodies[0]) {
-            addSpring(springStart, bodies[0]);
-            springStart = null;
-          }
+          else if (springStart !== bodies[0]) { addSpring(springStart, bodies[0]); springStart = null; }
         }
       } else if (tool === 'rope') {
         const bodies = Query.point(userBodies(), { x: mx, y: my });
         if (bodies.length) {
           if (!ropeStart) ropeStart = bodies[0];
-          else if (ropeStart !== bodies[0]) {
-            addRope(ropeStart, bodies[0]);
-            ropeStart = null;
-          }
+          else if (ropeStart !== bodies[0]) { addRope(ropeStart, bodies[0]); ropeStart = null; }
         }
+      } else if (tool === 'chain') {
+        if (!chainStart) chainStart = { x: mx, y: my };
+        else { addChain(chainStart.x, chainStart.y, mx, my); chainStart = null; }
       } else if (tool === 'motor') {
         const bodies = Query.point(userBodies(), { x: mx, y: my });
         if (bodies.length) applyMotor(bodies[0]);
+      } else if (tool === 'impulse') {
+        const bodies = Query.point(userBodies(), { x: mx, y: my });
+        if (bodies.length) applyImpulse(bodies[0], mx, my);
       } else if (tool === 'delete') {
         const bodies = Query.point(userBodies(), { x: mx, y: my });
         if (bodies.length) {
+          pushHistory();
           Composite.remove(world, bodies[0]);
           if (selected === bodies[0]) { selected = null; showProps(null); }
           updateStats();
@@ -856,107 +969,157 @@
       }
     });
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selected) {
-          Composite.remove(world, selected);
-          selected = null;
-          showProps(null);
-          updateStats();
-        }
-      }
-      if (e.key === 'Escape') {
-        hingeStart = springStart = ropeStart = null;
-        setTool('select');
-      }
+    canvas.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (tool === 'poly') finishPolygon();
     });
 
-    // Motor torque in simulation
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selected) { pushHistory(); Composite.remove(world, selected); selected = null; showProps(null); updateStats(); }
+      }
+      if (e.key === 'Escape') { setTool('select'); polyPoints = []; }
+      if (e.key === 'Enter' && tool === 'poly') finishPolygon();
+      if (e.key === 'v' || e.key === 'V') setTool('select');
+      if (e.key === '1') setTool('block');
+      if (e.key === '2') setTool('ball');
+      if (e.key === '3') setTool('platform');
+      if (e.key === '4') setTool('weight');
+      if (e.key === '5') setTool('wheel');
+      if (e.key === 'h' || e.key === 'H') setTool('hinge');
+      if (e.key === 's' || e.key === 'S') setTool('spring');
+      if (e.key === 'r' || e.key === 'R') setTool('rope');
+      if (e.key === ' ') { e.preventDefault(); mode === 'edit' ? enterSim() : enterEdit(); }
+      if (e.key === 'p' || e.key === 'P') togglePause();
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'y') { e.preventDefault(); redo(); }
+      if (e.key === '?' || e.key === '/') document.getElementById('help').classList.add('open');
+    });
+
     Events.on(engine, 'beforeUpdate', () => {
       if (mode !== 'sim' || isPaused) return;
       userBodies().forEach(b => {
         if (b.plugin?.hasMotor && b.plugin.motorSpeed) {
-          Body.setAngularVelocity(b, b.plugin.motorSpeed);
+          Body.setAngularVelocity(b, b.plugin.motorSpeed * timeScale);
         }
       });
     });
 
-    // Selection highlight
     Events.on(render, 'afterRender', () => {
-      if (!selected) return;
       const ctx = render.context;
-      ctx.beginPath();
-      const verts = selected.vertices;
-      ctx.moveTo(verts[0].x, verts[0].y);
-      for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
-      ctx.closePath();
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      const w = render.options.width, h = render.options.height;
+      if (snapEnabled && mode === 'edit') {
+        ctx.strokeStyle = THEME.grid;
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += GRID) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += GRID) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
+      if (selected?.vertices) {
+        ctx.beginPath();
+        const v = selected.vertices;
+        ctx.moveTo(v[0].x, v[0].y);
+        for (let i = 1; i < v.length; i++) ctx.lineTo(v[i].x, v[i].y);
+        ctx.closePath();
+        ctx.strokeStyle = THEME.select;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (polyPoints.length) {
+        ctx.strokeStyle = '#fb7185';
+        ctx.fillStyle = 'rgba(251,113,133,0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        polyPoints.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        if (polyPoints.length > 2) ctx.closePath();
+        ctx.stroke();
+        polyPoints.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); });
+      }
+      userBodies().forEach(b => {
+        if (!b.plugin?.isWheel) return;
+        const r = b.circleRadius || 30;
+        ctx.save();
+        ctx.translate(b.position.x, b.position.y);
+        ctx.rotate(b.angle);
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75);
+          ctx.stroke();
+        }
+        if (b.plugin.hasMotor) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        }
+        ctx.restore();
+      });
     });
 
-    // ---------- UI bindings ----------
     document.querySelectorAll('.tool-btn').forEach(btn => {
       btn.addEventListener('click', () => setTool(btn.dataset.tool));
     });
     document.getElementById('t-select').onclick = () => setTool('select');
-    document.getElementById('t-delete').onclick = () => setTool('delete');
-
-    document.getElementById('btnMode').onclick = () => {
-      if (mode === 'edit') enterSim();
-      else enterEdit();
-    };
+    document.getElementById('btnEdit').onclick = () => { if (mode !== 'edit') enterEdit(); };
+    document.getElementById('btnSim').onclick = () => { if (mode !== 'sim') enterSim(); };
     document.getElementById('btnPause').onclick = togglePause;
     document.getElementById('btnReset').onclick = resetSim;
+    document.getElementById('btnUndo').onclick = undo;
+    document.getElementById('btnRedo').onclick = redo;
 
     document.getElementById('btnSave').onclick = () => {
       const data = serialize();
-      localStorage.setItem('physics-lab-save', data);
-      // also download
+      localStorage.setItem('physics-lab-v2', data);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       a.download = 'mechanism.json';
       a.click();
-      setStatus('Конструкция сохранена');
+      setStatus('Сохранено');
     };
     document.getElementById('btnLoad').onclick = () => {
-      const data = localStorage.getItem('physics-lab-save');
-      if (data) {
-        loadFromJSON(data);
-        setStatus('Конструкция загружена');
-      } else {
-        alert('Нет сохранённой конструкции. Сначала сохраните.');
-      }
+      const data = localStorage.getItem('physics-lab-v2');
+      if (data) { loadFromJSON(data); setStatus('Загружено'); }
+      else alert('Нет сохранения.');
     };
     document.getElementById('btnClear').onclick = () => {
+      if (!confirm('Очистить всё?')) return;
+      pushHistory();
       userBodies().forEach(b => Composite.remove(world, b));
       userConstraints().forEach(c => Composite.remove(world, c));
-      selected = null;
-      showProps(null);
-      snapshot = null;
-      updateStats();
+      selected = null; showProps(null); snapshot = null; updateStats();
       if (mode === 'sim') enterEdit();
     };
+    document.getElementById('btnHelp').onclick = () => document.getElementById('help').classList.add('open');
+    document.getElementById('helpClose').onclick = () => document.getElementById('help').classList.remove('open');
+    document.getElementById('help').onclick = e => { if (e.target.id === 'help') e.target.classList.remove('open'); };
 
-    // Resize
+    document.getElementById('timeScale').oninput = e => {
+      timeScale = parseFloat(e.target.value);
+      engine.timing.timeScale = timeScale;
+      document.getElementById('timeScaleVal').textContent = timeScale.toFixed(1) + '×';
+      document.getElementById('speed-badge').textContent = timeScale.toFixed(1) + '×';
+    };
+    document.getElementById('snapGrid').onchange = e => { snapEnabled = e.target.checked; };
+
     function resize() {
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
       render.options.width = w;
       render.options.height = h;
-      render.canvas.width = w * (window.devicePixelRatio || 1);
-      render.canvas.height = h * (window.devicePixelRatio || 1);
-      Render.setPixelRatio(render, window.devicePixelRatio || 1);
-      // Keep ground under the view
-      Body.setPosition(ground, { x: w / 2, y: h - 20 });
-      Body.setVertices(ground, Bodies.rectangle(w / 2, h - 20, w * 2, 40).vertices);
+      render.canvas.width = w * render.options.pixelRatio;
+      render.canvas.height = h * render.options.pixelRatio;
+      Render.setPixelRatio(render, render.options.pixelRatio);
+      Body.setPosition(ground, { x: w / 2, y: h + 20 });
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // Start runner (edit mode — static bodies)
+    pushHistory();
     Runner.run(runner, engine);
     setModeUI();
     setTool('select');
